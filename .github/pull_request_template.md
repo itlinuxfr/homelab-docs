@@ -1,7 +1,7 @@
-## Quoi
+## What
 
-## Vérifications
+## Checks
 
-- [ ] Aucun secret, domaine interne, adresse réelle ni référence professionnelle
-- [ ] Pas de page en brouillon
-- [ ] Commandes et schémas relus
+- [ ] No secret, internal domain, real address or work reference
+- [ ] No draft page
+- [ ] Commands and diagrams reviewed
