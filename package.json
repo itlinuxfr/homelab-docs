@@ -21,5 +21,10 @@
     "mermaid": "^12.4.1",
     "sharp": "^0.35.3",
     "starlight-blog": "^0.31.1"
+  },
+  "overrides": {
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.2"
   }
 }
