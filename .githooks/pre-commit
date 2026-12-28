@@ -1,0 +1,3 @@
+#!/bin/sh
+# Bloque le commit si un secret ou une information interne est indexé.
+exec node scripts/check-repo.mjs --staged

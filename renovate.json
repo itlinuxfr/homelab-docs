@@ -1,0 +1,26 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "packageRules": [
+    {
+      "matchDepNames": ["node"],
+      "groupName": "node"
+    },
+    {
+      "matchPackageNames": ["astro", "astro-mermaid", "@astrojs/**", "starlight-*"],
+      "groupName": "astro"
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^\\.(forgejo|github)/workflows/.+\\.yml$/"
+      ],
+      "matchStrings": [
+        "# renovate: image\\s+\\w+_IMAGE: (?<depName>[^:\\s]+):(?<currentValue>[^@\\s]+)(@(?<currentDigest>sha256:[a-f0-9]+))?"
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ]
+}

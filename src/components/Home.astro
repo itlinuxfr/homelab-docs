@@ -1,0 +1,229 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+import { getCollection } from 'astro:content';
+import { topics as cards } from '../topics.mjs';
+
+// Les brouillons ne sont visibles qu'avec `npm run dev`.
+const entries = await getCollection('docs', (entry) => import.meta.env.DEV || !entry.data.draft);
+
+// Une tuile par sous-dossier de docs/ : un sujet sans page n'apparaît pas.
+const topics = new Map<string, string>();
+const counts = new Map<string, number>();
+for (const entry of entries) {
+	const [root, topic, page] = entry.id.split('/');
+	if (root !== 'docs' || !page) continue;
+	topics.set(topic, `/docs/${topic}/`);
+	counts.set(topic, (counts.get(topic) ?? 0) + 1);
+}
+
+// La page mise en avant : la première de la liste qui est publiée.
+const featuredIds = ['blog/mon-homelab', 'docs/kubernetes/cluster-talos-maison'];
+const featured = featuredIds.map((id) => entries.find((entry) => entry.id === id)).find(Boolean);
+const chapters = featured ? entries.filter((entry) => entry.id.startsWith(`${featured.id}/`)).length : 0;
+
+// Logo d'une tuile : src/assets/topics/<dossier>.svg, facultatif.
+const logos = import.meta.glob<string>('../assets/topics/*.svg', { query: '?raw', import: 'default', eager: true });
+
+const keys = Object.keys(cards);
+const order = (topic: string) => (keys.includes(topic) ? keys.indexOf(topic) : keys.length);
+
+const posts = entries
+	.filter((entry) => entry.id.startsWith('blog/') && entry.data.date)
+	.sort((a, b) => b.data.date!.getTime() - a.data.date!.getTime())
+	.slice(0, 3);
+const format = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeZone: 'UTC' });
+---
+
+<div class="home not-content">
+	<button type="button" class="home-search"><Icon name="magnifier" /> Chercher dans la doc et le blog</button>
+
+	{featured && (
+		<a class="home-featured" href={`/${featured.id}/`}>
+			<small>À la une · {chapters > 0 ? `série en ${chapters} parties` : 'article'}</small>
+			<strong>{featured.data.title}</strong>
+			<span>{featured.data.description}</span>
+		</a>
+	)}
+
+	<h2 id="documentation">Documentation</h2>
+	<ul class="home-topics">
+		{[...topics].sort(([a], [b]) => order(a) - order(b)).map(([topic, href]) => (
+			<li>
+				<a href={href}>
+					<strong>{cards[topic as keyof typeof cards]?.name ?? topic}</strong>
+					<span>{cards[topic as keyof typeof cards]?.text}</span>
+					<small>{counts.get(topic)} {counts.get(topic)! > 1 ? 'pages' : 'page'}</small>
+					{logos[`../assets/topics/${topic}.svg`] && (
+						<span class="logo" aria-hidden="true" style={`--brand: ${cards[topic as keyof typeof cards]?.color ?? 'var(--sl-color-white)'}`} set:html={logos[`../assets/topics/${topic}.svg`]} />
+					)}
+				</a>
+			</li>
+		))}
+	</ul>
+
+	<h2>Derniers articles</h2>
+	<ul class="home-posts">
+		{posts.map((post) => (
+			<li>
+				<time datetime={post.data.date!.toISOString()}>{format.format(post.data.date)}</time>
+				<a href={`/${post.id}/`}>{post.data.title}</a>
+			</li>
+		))}
+	</ul>
+	<p class="home-all"><a href="/blog/">Tous les articles →</a></p>
+</div>
+
+<script>
+	// Ouvre la fenêtre de recherche de Starlight.
+	document.querySelector('.home-search')?.addEventListener('click', (event) => {
+		event.stopPropagation();
+		document.querySelector<HTMLButtonElement>('site-search button[data-open-modal]')?.click();
+	});
+</script>
+
+<style>
+	.home {
+		width: 100%;
+		max-width: 56rem;
+		margin-inline: auto;
+		/* de l'air sous les boutons */
+		padding-top: 1rem;
+	}
+	ul {
+		list-style: none;
+		padding: 0;
+	}
+	.home-search {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		width: 100%;
+		padding: 1rem 1.25rem;
+		text-align: start;
+		font: inherit;
+		color: var(--sl-color-gray-2);
+		background: var(--sl-color-black);
+		border: 1px solid var(--sl-color-gray-4);
+		border-radius: 0.75rem;
+		cursor: pointer;
+	}
+	.home-search:hover {
+		border-color: var(--sl-color-accent);
+	}
+	.home-featured {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		margin-top: 1.75rem;
+		padding: 1rem 1.25rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-inline-start: 3px solid var(--sl-color-accent);
+		text-decoration: none;
+		color: var(--sl-color-gray-2);
+	}
+	.home-featured:hover {
+		border-color: var(--sl-color-accent);
+	}
+	.home-featured small,
+	.home-topics small {
+		color: var(--sl-color-text-accent);
+	}
+	.home-featured strong {
+		color: var(--sl-color-white);
+		font-size: var(--sl-text-lg);
+	}
+	.home-topics small {
+		margin-top: auto;
+	}
+	.home-all {
+		margin-top: 0.5rem;
+		font-size: var(--sl-text-sm);
+	}
+	.home-topics {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+		gap: 0.75rem;
+		margin-block: 1rem 0;
+	}
+	.home-topics li {
+		margin: 0;
+	}
+	.home-topics a {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		height: 100%;
+		padding: 0.75rem 1rem;
+		font-size: var(--sl-text-sm);
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.75rem;
+		text-decoration: none;
+		color: var(--sl-color-gray-2);
+	}
+	.home-topics a:has(.logo) {
+		padding-inline-end: 3rem;
+	}
+	.home-topics .logo {
+		display: flex;
+		position: absolute;
+		inset-inline-end: 1rem;
+		/* centré sur la ligne du titre */
+		top: calc(0.75rem + (var(--sl-text-base) * var(--sl-line-height) - 1.375rem) / 2);
+		width: 1.375rem;
+		height: 1.375rem;
+		fill: var(--sl-color-gray-3);
+		transition: fill 0.3s ease;
+	}
+	.home-topics a:hover .logo,
+	.home-topics a:focus-visible .logo {
+		fill: var(--brand);
+	}
+	.home-topics a:hover {
+		border-color: var(--sl-color-accent);
+	}
+	.home-topics strong {
+		color: var(--sl-color-white);
+		font-size: var(--sl-text-base);
+	}
+	h2 {
+		margin-top: 3rem;
+		font-size: var(--sl-text-xl);
+		color: var(--sl-color-white);
+	}
+	.home-posts li {
+		display: flex;
+		gap: 1.25rem;
+		margin: 0;
+		padding-block: 0.5rem;
+		border-top: 1px solid var(--sl-color-gray-5);
+	}
+	.home-posts a {
+		color: var(--sl-color-white);
+	}
+	.home-posts a:hover {
+		color: var(--sl-color-accent);
+	}
+	time {
+		flex: 0 0 7rem;
+		color: var(--sl-color-gray-3);
+	}
+	/* Survol d'une catégorie : un dégradé rouge apparaît en fondu depuis le bas */
+	.home-topics a {
+		position: relative;
+		isolation: isolate;
+		transition: border-color 0.3s ease;
+	}
+	.home-topics a::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background: linear-gradient(to top, color-mix(in srgb, var(--sl-color-accent) 35%, transparent), transparent);
+		opacity: 0;
+		transition: opacity 0.3s ease;
+	}
+	.home-topics a:hover::before,
+	.home-topics a:focus-visible::before {
+		opacity: 1;
+	}
+</style>

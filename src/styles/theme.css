@@ -1,0 +1,463 @@
+/* Ambiance inspirée de la doc Talos : fond presque noir, accent rouge-orangé, police Manrope. */
+:root {
+	--sl-font: 'Manrope Variable';
+	--sl-color-accent-low: #3a1512;
+	--sl-color-accent: #e5484d;
+	--sl-color-accent-high: #ffc2bd;
+	--sl-color-white: #ffffff;
+	--sl-color-gray-1: #ececee;
+	--sl-color-gray-2: #c3c3c8;
+	--sl-color-gray-3: #8b8b93;
+	--sl-color-gray-4: #52525a;
+	--sl-color-gray-5: #2e2e33;
+	--sl-color-gray-6: #1a1a1d;
+	--sl-color-black: #0e0e10;
+	--sl-color-bg-nav: var(--sl-color-black);
+	--sl-color-bg-sidebar: var(--sl-color-black);
+}
+
+:root[data-theme='light'] {
+	--sl-color-accent-low: #ffe0de;
+	--sl-color-accent: #c4302f;
+	--sl-color-accent-high: #7a1c1c;
+	--sl-color-white: #17171a;
+	--sl-color-gray-1: #26262a;
+	--sl-color-gray-2: #3d3d43;
+	--sl-color-gray-3: #66666e;
+	--sl-color-gray-4: #92929a;
+	--sl-color-gray-5: #d5d3d0;
+	--sl-color-gray-6: #ebe8e5;
+	--sl-color-gray-7: #f5f3f1;
+	--sl-color-black: #ffffff;
+}
+
+h1, h2, h3 {
+	letter-spacing: -0.015em;
+}
+
+/* Angles droits partout : cartes, recherche, boutons, menu, code, encadrés.
+   Supprimer ce bloc pour revenir aux angles arrondis. */
+*,
+*::before,
+*::after {
+	border-radius: 0 !important;
+}
+.pagefind-ui {
+	--pagefind-ui-border-radius: 0;
+}
+/* Accueil : cube au-dessus du titre, le tout centré */
+.hero {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 1rem;
+	padding-block: 2rem 0.5rem;
+}
+.hero > .hero-html {
+	order: -1;
+	justify-content: center;
+	width: auto;
+	margin: 0;
+}
+.hero .copy {
+	align-items: center;
+	text-align: center;
+	max-width: 34rem;
+}
+.hero .tagline {
+	font-size: var(--sl-text-base);
+}
+.hero .actions {
+	justify-content: center;
+}
+/* Boutons de l'accueil : même cadre et même survol que les tuiles */
+.hero .actions a {
+	position: relative;
+	isolation: isolate;
+	margin: 0;
+	padding: 0.5rem 1rem;
+	font-size: var(--sl-text-sm);
+	border: 1px solid var(--sl-color-gray-5);
+	color: var(--sl-color-white);
+	transition: border-color 0.3s ease;
+}
+.hero .actions a::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: linear-gradient(to top, color-mix(in srgb, var(--sl-color-accent) 35%, transparent), transparent);
+	opacity: 0;
+	transition: opacity 0.3s ease;
+}
+.hero .actions a:hover,
+.hero .actions a:focus-visible {
+	border-color: var(--sl-color-accent);
+}
+.hero .actions a:hover::before,
+.hero .actions a:focus-visible::before {
+	opacity: 1;
+}
+
+/* Grand écran : texte à gauche, cube à droite, pour que les catégories remontent */
+@media (min-width: 50rem) {
+	.hero {
+		flex-direction: row;
+		justify-content: space-between;
+		width: 100%;
+		max-width: 56rem;
+		margin-inline: auto;
+		padding-block: 0.5rem;
+	}
+	.hero > .hero-html {
+		order: 1;
+	}
+	.hero .copy {
+		align-items: flex-start;
+		text-align: start;
+		gap: 0.75rem;
+	}
+	.hero .actions {
+		justify-content: flex-start;
+	}
+}
+
+/* Accueil : cube en trois tranches (Kubernetes, Talos, OpenShift) */
+.lab-cube {
+	--side: 6rem;
+	--slice: 2rem;
+	position: relative;
+	width: 12rem;
+	height: 11rem;
+	flex: none;
+}
+.lab-cube .cube {
+	position: absolute;
+	left: 3rem;
+	top: 2.5rem;
+	width: var(--side);
+	height: var(--side);
+	transform-style: preserve-3d;
+	transform: rotateX(-35.264deg) rotateY(-45deg);
+}
+.lab-cube .slice,
+.lab-cube .face {
+	position: absolute;
+	left: 0;
+	margin: 0;
+	width: var(--side);
+}
+.lab-cube .slice {
+	height: var(--slice);
+	transform-style: preserve-3d;
+}
+.lab-cube .s0 { top: 0; }
+.lab-cube .s1 { top: var(--slice); }
+.lab-cube .s2 { top: calc(2 * var(--slice)); }
+/* Chaque tranche montre sa part du logo latéral : il se recompose quand le cube se referme */
+.lab-cube .left,
+.lab-cube .right {
+	top: 0;
+	height: var(--slice);
+	overflow: hidden;
+}
+.lab-cube .left { background: #a33337; transform: translateZ(calc(var(--side) / 2)); }
+.lab-cube .right { background: #7a2426; transform: rotateY(90deg) translateZ(calc(var(--side) / 2)); }
+.lab-cube .up {
+	top: calc((var(--slice) - var(--side)) / 2);
+	height: var(--side);
+	background: #e5484d;
+	transform: rotateX(90deg) translateZ(calc(var(--slice) / 2));
+}
+.lab-cube svg.side,
+.lab-cube svg.lid {
+	position: absolute;
+	left: 1rem;
+	width: 4rem;
+	height: 4rem;
+	margin: 0;
+}
+.lab-cube svg.lid { top: 1rem; }
+.lab-cube .s0 .side { top: 1rem; }
+.lab-cube .s1 .side { top: calc(1rem - var(--slice)); }
+.lab-cube .s2 .side { top: calc(1rem - 2 * var(--slice)); }
+.lab-cube .s0,
+.lab-cube .s2 {
+	transition: transform 0.4s ease;
+	animation-duration: 2.4s;
+	animation-delay: 0.4s;
+	animation-timing-function: ease-in-out;
+}
+.lab-cube .s0 { animation-name: cube-up; }
+.lab-cube .s2 { animation-name: cube-down; }
+.lab-cube:hover .s0 { transform: translateY(-18px); }
+.lab-cube:hover .s2 { transform: translateY(18px); }
+@keyframes cube-up { 40%, 60% { transform: translateY(-18px); } }
+@keyframes cube-down { 40%, 60% { transform: translateY(18px); } }
+@media (prefers-reduced-motion: reduce) {
+	.lab-cube .slice { animation-name: none; transition: none; }
+}
+
+/* Menu de gauche : titres discrets, page active marquée d'un trait rouge */
+.sidebar-content .top-level > li > details > summary .large {
+	font-size: var(--sl-text-xs);
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: var(--sl-color-gray-3);
+}
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover,
+.sidebar-content a[aria-current='page']:focus {
+	color: var(--sl-color-white);
+	background-color: transparent;
+	box-shadow: inset 2px 0 0 var(--sl-color-accent);
+}
+.sidebar-content a.back-link {
+	font-size: var(--sl-text-sm);
+	font-weight: 400;
+	color: var(--sl-color-gray-3);
+}
+.sidebar-content a.back-link:hover {
+	color: var(--sl-color-white);
+}
+
+/* Page d'une catégorie */
+/* Pages d'une catégorie : une grille qui remplit la largeur, qu'il y en ait 2 ou 50 */
+:root:has(.topic-pages) {
+	--sl-content-width: 60rem;
+}
+.topic-pages {
+	list-style: none;
+	padding: 0;
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+	gap: 0.75rem;
+}
+.topic-pages > li {
+	display: flex;
+	flex-direction: column;
+	border: 1px solid var(--sl-color-hairline);
+}
+.topic-pages > li.serie {
+	grid-column: 1 / -1;
+}
+.topic-pages > li:hover,
+.topic-pages > li:focus-within {
+	border-color: var(--sl-color-accent);
+}
+/* Petite tuile : même fondu rouge qu'à l'accueil ; la carte de série garde le seul encadré */
+.topic-pages > li:not(.serie) {
+	position: relative;
+	isolation: isolate;
+	transition: border-color 0.3s ease;
+}
+.topic-pages > li:not(.serie)::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: linear-gradient(to top, color-mix(in srgb, var(--sl-color-accent) 35%, transparent), transparent);
+	opacity: 0;
+	transition: opacity 0.3s ease;
+}
+.topic-pages > li:not(.serie):hover::before,
+.topic-pages > li:not(.serie):focus-within::before {
+	opacity: 1;
+}
+.topic-pages a {
+	text-decoration: none;
+	color: var(--sl-color-gray-3);
+}
+.topic-pages a.page {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	padding: 1rem;
+}
+.topic-pages strong {
+	color: var(--sl-color-white);
+}
+.topic-pages small {
+	color: var(--sl-color-text-accent);
+}
+.topic-pages ol {
+	list-style: none;
+	margin: 0;
+	padding: 0.75rem 1rem 1rem;
+	border-top: 1px solid var(--sl-color-hairline);
+	columns: 16rem;
+	font-size: var(--sl-text-sm);
+}
+.topic-pages ol li {
+	break-inside: avoid;
+	padding: 0.15rem 0;
+}
+.topic-pages ol a:hover,
+.topic-pages ol a:focus-visible {
+	color: var(--sl-color-text-accent);
+}
+
+/* Accueil : halo rouge et grille fine derrière le cube, effacés avant la recherche */
+.main-frame:has(.lab-cube) {
+	position: relative;
+	isolation: isolate;
+}
+.main-frame:has(.lab-cube)::before {
+	content: '';
+	position: absolute;
+	inset: 0 0 auto;
+	height: 34rem;
+	z-index: -1;
+	pointer-events: none;
+	--grid: color-mix(in srgb, var(--sl-color-white) 7%, transparent);
+	background:
+		radial-gradient(18rem 14rem at 50% 11rem, color-mix(in srgb, var(--sl-color-accent) 22%, transparent), transparent),
+		linear-gradient(var(--grid) 1px, transparent 1px) 50% 0 / 2.5rem 2.5rem,
+		linear-gradient(90deg, var(--grid) 1px, transparent 1px) 50% 0 / 2.5rem 2.5rem;
+	mask-image: radial-gradient(34rem 24rem at 50% 9rem, #000 20%, transparent 100%);
+}
+
+/* Pied de toutes les pages : le même fond que le haut de l'accueil, en plus discret */
+.main-frame {
+	position: relative;
+	isolation: isolate;
+}
+.main-frame::after {
+	content: '';
+	position: absolute;
+	inset: auto 0 0;
+	height: 18rem;
+	z-index: -1;
+	pointer-events: none;
+	--grid: color-mix(in srgb, var(--sl-color-white) 6%, transparent);
+	background:
+		radial-gradient(24rem 11rem at 50% 100%, color-mix(in srgb, var(--sl-color-accent) 18%, transparent), transparent),
+		linear-gradient(var(--grid) 1px, transparent 1px) 50% 100% / 2.5rem 2.5rem,
+		linear-gradient(90deg, var(--grid) 1px, transparent 1px) 50% 100% / 2.5rem 2.5rem;
+	mask-image: radial-gradient(36rem 18rem at 50% 100%, #000 20%, transparent 100%);
+}
+
+/* Page courte : le pied reste tout en bas de la fenêtre */
+.main-frame,
+.main-frame > div,
+.main-pane,
+.main-pane > main {
+	flex: 1 0 auto;
+}
+.main-frame,
+.main-pane,
+.main-pane > main {
+	display: flex;
+	flex-direction: column;
+}
+@media (max-width: 71.99rem) {
+	.main-frame > div {
+		display: flex;
+		flex-direction: column;
+	}
+}
+/* le dernier bloc s'étire, et seul le pied de page descend */
+.main-pane > main > .content-panel:last-child,
+.main-pane > main > .content-panel:last-child > .sl-container {
+	flex: 1 0 auto;
+	display: flex;
+	flex-direction: column;
+}
+.main-pane > main > .content-panel:last-child > .sl-container {
+	width: 100%;
+}
+.main-pane .content-panel:last-child .site-footer {
+	margin-top: auto;
+}
+.main-pane .content-panel:last-child footer {
+	margin-bottom: 3rem;
+}
+
+/* Page d'une catégorie : son logo en grand, à peine visible */
+.topic-watermark {
+	position: fixed;
+	right: 4vw;
+	/* au-dessus du pied de page */
+	bottom: min(15rem, 30vh);
+	width: min(22rem, 55vw);
+	aspect-ratio: 1;
+	z-index: -1;
+	pointer-events: none;
+	fill: var(--sl-color-white);
+	opacity: 0.045;
+}
+.topic-watermark svg {
+	width: 100%;
+	height: 100%;
+}
+
+/* Schémas Mermaid aux couleurs du site, en clair comme en sombre */
+pre.mermaid {
+	background: transparent;
+	border: 0;
+}
+pre.mermaid .node rect,
+pre.mermaid .node polygon,
+pre.mermaid .node path,
+pre.mermaid .node circle {
+	fill: var(--sl-color-gray-6) !important;
+	stroke: var(--sl-color-accent) !important;
+}
+pre.mermaid .nodeLabel,
+pre.mermaid .edgeLabel {
+	color: var(--sl-color-white) !important;
+}
+pre.mermaid .edgeLabel,
+pre.mermaid .edgeLabel p,
+pre.mermaid .labelBkg {
+	background-color: var(--sl-color-black) !important;
+}
+pre.mermaid .flowchart-link {
+	stroke: var(--sl-color-gray-3) !important;
+}
+pre.mermaid marker path {
+	fill: var(--sl-color-gray-3) !important;
+	stroke: var(--sl-color-gray-3) !important;
+}
+pre.mermaid .cluster rect {
+	fill: transparent !important;
+	stroke: var(--sl-color-gray-5) !important;
+}
+pre.mermaid .cluster-label .nodeLabel {
+	color: var(--sl-color-gray-3) !important;
+}
+/* un libellé un peu plus large que sa case reste lisible au lieu d’être coupé */
+pre.mermaid foreignObject {
+	overflow: visible;
+}
+/* sans les ombres ajoutées par Mermaid */
+pre.mermaid svg * {
+	filter: none !important;
+}
+/* Sur petit écran, le schéma défile plutôt que de rétrécir */
+@media (max-width: 50rem) {
+	pre.mermaid {
+		overflow-x: auto;
+		justify-content: flex-start !important;
+		text-align: left !important;
+	}
+	pre.mermaid svg {
+		min-width: 36rem;
+		margin-inline: 0 !important;
+	}
+}
+
+/* Menu mobile : le bouton de thème aligné avec les liens */
+.mobile-preferences {
+	align-items: center;
+}
+
+/* Sommaire : l'entrée surlignée est celle calculée dans Footer.astro */
+starlight-toc[data-sync] a[aria-current='true'] {
+	color: var(--sl-color-gray-3);
+}
+starlight-toc[data-sync] a[data-active] {
+	color: var(--sl-color-text-accent);
+}

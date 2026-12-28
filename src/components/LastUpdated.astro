@@ -1,0 +1,15 @@
+---
+// Date de mise à jour de Starlight, précédée de la mention IA quand la page a `ia: true`.
+import Default from '@astrojs/starlight/components/LastUpdated.astro';
+
+const { entry } = Astro.locals.starlightRoute;
+---
+
+{entry.data.ia && <p class="ia-note">Réalisé dans mon lab, avec l'aide de l'IA.</p>}
+<Default />
+
+<style>
+	.ia-note {
+		margin-inline-end: auto;
+	}
+</style>
