@@ -41,7 +41,7 @@ Depuis le compte `ansible`, on accepte une fois l'empreinte SSH de chaque runner
 ssh root@192.0.2.11 true
 ```
 
-:::note[À vérifier]
+:::note
 Si la clé SSH a une phrase de passe, il faut la charger dans un agent avant de lancer Ansible : `eval "$(ssh-agent)" && ssh-add`.
 :::
 
