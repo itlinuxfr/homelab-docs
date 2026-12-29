@@ -1,14 +1,14 @@
 ---
 title: Préparer une mise à jour OpenShift avec oc-upkit
 description: Contrôler l'état du cluster, préparer la maintenance et suivre la mise à jour avec un plugin oc.
-lastUpdated: 2026-12-28
+lastUpdated: 2026-12-29
 ia: true
 ---
 
 **Pour qui :** un cluster OpenShift 4.12 ou plus récent (ou OKD, sa version communautaire). `oc-upkit` est un plugin de [`oc`](https://github.com/openshift/oc), la ligne de commande d'OpenShift.
 
 :::note[Ce qui a été essayé]
-Version 0.6.0 sur OpenShift 5.0.5 (trois nœuds, chacun à la fois control plane et worker) : les contrôles, une règle maison et les `--dry-run`. Rien de ce qui modifie le cluster n'a été joué : silence, bandeau, défragmentation, drain réel et mise à jour. Le projet annonce OpenShift 4.12 et plus, la 5.0 n'est pas citée.
+Version 0.6.0 sur OpenShift 5.0.5 (trois nœuds, chacun à la fois control plane et worker) : les contrôles, une règle maison et les `--dry-run`. Les deux contrôles ajoutés par la 0.7.0 (ManagedClusters et machines virtuelles) ont été essayés sur le même cluster. Rien de ce qui modifie le cluster n'a été joué : silence, bandeau, défragmentation, drain réel et mise à jour. Le projet annonce OpenShift 4.12 et plus, la 5.0 n'est pas citée.
 :::
 
 ## À quoi ça sert
@@ -26,7 +26,7 @@ Les contrôles sont en lecture seule. L'outil ne lance jamais la mise à jour lu
 Le dépôt fournit deux ClusterRoles, `oc-upkit-reader` (lecture) et `oc-upkit-operator` (tout, y compris le drain) :
 
 ```bash
-oc apply -f https://raw.githubusercontent.com/itlinuxfr/oc-upkit/v0.6.0/examples/rbac.yaml
+oc apply -f https://raw.githubusercontent.com/itlinuxfr/oc-upkit/v0.7.0/examples/rbac.yaml
 oc adm policy add-cluster-role-to-user oc-upkit-reader <utilisateur>
 ```
 
@@ -41,7 +41,7 @@ Ces rôles n'ont pas été essayés : les exemples de cette page ont été joué
 ## Installer le plugin
 
 ```bash
-VERSION=v0.6.0
+VERSION=v0.7.0
 OS=linux ARCH=amd64
 BASE=https://github.com/itlinuxfr/oc-upkit/releases/download/${VERSION}
 curl -sSLO "${BASE}/oc-upkit_${VERSION#v}_${OS}_${ARCH}.tar.gz"
@@ -80,7 +80,7 @@ oc upkit --target-version 5.0.6
    5.0.6    recommended  -
 ```
 
-Sont contrôlés, entre autres : les alertes en cours, etcd, les ClusterOperators, les opérateurs OLM (le gestionnaire d'opérateurs), les MachineConfigPools (les groupes de nœuds mis à jour ensemble), les PodDisruptionBudgets (le nombre de pods qu'une application accepte de perdre) qui bloqueront un drain, les pods en mauvais état et les CSR en attente.
+Sont contrôlés, entre autres : les alertes en cours, etcd, les ClusterOperators, les opérateurs OLM (le gestionnaire d'opérateurs), les MachineConfigPools (les groupes de nœuds mis à jour ensemble), les PodDisruptionBudgets (le nombre de pods qu'une application accepte de perdre) qui bloqueront un drain, les pods en mauvais état et les CSR en attente. Depuis la 0.7.0, s'y ajoutent les machines virtuelles et les clusters rattachés à un hub.
 
 ### Les opérateurs qui bloquent la version visée
 
@@ -129,6 +129,8 @@ Résumé obtenu sur le cluster d'essai :
   [PASS ] ClusterOperators
   [PASS ] OLM operators (CSVs, Subscriptions, CatalogSources)
   [SKIP ] HostedClusters and NodePools (hub)
+  [PASS ] ManagedClusters and add-ons (ACM / MCE hub)
+  [SKIP ] Virtual machines (KubeVirt)
   [PASS ] MachineConfigPools
   [PASS ] PodDisruptionBudgets
   [PASS ] Nodes and pod distribution
@@ -178,6 +180,40 @@ oc upkit --checks etcd,nodes --etcd-frag-threshold 25 --node-pod-capacity 80 --f
 ```
 
 La fragmentation est la place que la base etcd occupe sur le disque sans s'en servir. Par défaut, l'outil avertit à partir de 45 %. La capacité en pods est le nombre de pods qu'un nœud accepte (250 ici), avec une alerte à 90 % par défaut.
+
+## Les machines virtuelles
+
+Avec [KubeVirt](https://github.com/kubevirt/kubevirt) (OpenShift Virtualization), un drain déplace les VM d'un nœud à l'autre par migration à chaud. Toutes ne le peuvent pas. Depuis la 0.7.0, le contrôle `virtualmachines` regarde les VM démarrées :
+
+```bash
+oc upkit --checks virtualmachines --verbose
+```
+
+Avec deux VM d'essai sur le même nœud, l'une sans disque persistant, l'autre avec un volume `ReadWriteOnce` :
+
+```text
+[CRIT ] Virtual machines (KubeVirt)
+        2 running VM(s): 1 block drains, 0 would be stopped or left waiting
+   ✗ [default/test-vm] not live-migratable: cannot migrate VMI: PVC test-vm-volume is not shared, live migration requires that all PVCs must be shared (using ReadWriteMany access mode)
+
+   Virtual machines
+   Namespace  VM             Node   Eviction strategy  Live-migratable  Effect of a drain
+   default    test-migrable  cp-02  LiveMigrate        True             live-migrated
+   default    test-vm        cp-02  LiveMigrate        False            BLOCKS the drain
+```
+
+| Situation | Statut |
+|---|---|
+| VM non migrable avec la stratégie d'éviction `LiveMigrate` : le drain reste bloqué | `CRIT` |
+| VM que le drain arrêtera, faute de migration à chaud | `WARN` |
+| VM non migrable, éviction confiée à un contrôleur externe (`External`) | `WARN` |
+| Dernière migration en échec, ou pas terminée après 15 minutes | `WARN` |
+
+Pour débloquer le premier cas : mettre les disques sur un stockage partagé (`ReadWriteMany`), ou arrêter la VM avant la maintenance. Une VM encore en préparation n'est pas regardée : le contrôle répond `SKIP` s'il n'y a qu'elle.
+
+:::note[À vérifier]
+Sur le cluster d'essai, seuls le cas bloquant et la VM migrable ont été observés. Aucun drain ni aucune migration n'a été lancé.
+:::
 
 ## Adapter les règles
 
@@ -333,6 +369,23 @@ oc upkit watch --hcp-filter 'prod-*'
 
 :::note[À vérifier]
 Le cluster d'essai n'avait aucun HostedCluster.
+:::
+
+## Sur un hub ACM / MCE
+
+Sur un hub [Open Cluster Management](https://github.com/open-cluster-management-io/ocm) (ACM ou MCE chez Red Hat), le contrôle `managedclusters` signale en `WARN` les clusters rattachés qui ne sont pas acceptés, pas joints ou pas disponibles, et les add-ons indisponibles ou dégradés :
+
+```bash
+oc upkit --checks managedclusters --verbose
+```
+
+```text
+[PASS ] ManagedClusters and add-ons (ACM / MCE hub)
+        1 ManagedCluster(s) (0 need attention), 11 add-on(s) (0 need attention)
+```
+
+:::note[À vérifier]
+Le hub d'essai était sain : aucun cas d'alerte n'a été observé.
 :::
 
 ## Ce qui peut coincer
