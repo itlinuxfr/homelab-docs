@@ -58,6 +58,10 @@ TASK OK
 
 ## Corriger la lecture de la chaîne de certificats
 
+:::tip
+Depuis Proxmox 9.3.X, il n'est plus nécessaire d'appliquer la modification ci-dessous.
+:::
+
 Avec ce montage (RFC 2136 et FreeIPA), le script Proxmox ne sait pas lire une réponse qui contient le certificat **et** sa chaîne. Il faut modifier `/usr/share/perl5/PVE/ACME.pm` (vers la ligne 531) :
 
 ```perl
