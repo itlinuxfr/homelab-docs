@@ -10,7 +10,7 @@ tags:
   - zfs
   - talos
   - openshift
-lastUpdated: 2026-12-27
+lastUpdated: 2026-12-29
 ia: true
 draft: false
 ---
@@ -68,8 +68,10 @@ Les trois tournent sous [Proxmox VE](https://git.proxmox.com/?p=pve-manager.git)
 | Serveur | Modèle | CPU | Cœurs / threads | RAM |
 | --- | --- | --- | --- | --- |
 | `pve-lab` (principal) | Cisco UCS C240 M5 | 2 × Xeon Gold 6126 | 24 / 48 | 384 Go |
-| `pve-01` (test) | HP ProLiant DL360 Gen9 | 2 × Xeon E5-2640 v3 | 16 / 32 | 192 Go |
-| `pve-03` (test) | HP ProLiant DL360 Gen9 | 2 × Xeon E5-2620 v3 | 12 / 24 | 224 Go |
+| `pve-01` (test) | HP ProLiant DL360 Gen9 | 2 × Xeon E5-2640 v3 | 16 / 32 | 320 Go |
+| `pve-03` (test) | HP ProLiant DL360 Gen9 | 2 × Xeon E5-2620 v3 | 12 / 24 | 320 Go |
+
+Les deux DL360 démarrent en UEFI. `pve-01`, encore en BIOS hérité, y est passé sans réinstallation.
 
 ## La baie et le bruit
 
