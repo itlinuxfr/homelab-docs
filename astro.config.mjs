@@ -3,6 +3,8 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightBlog from 'starlight-blog';
 import mermaid from 'astro-mermaid';
+import { satteri } from '@astrojs/markdown-satteri';
+import { successAside } from './src/plugins/success-aside.mjs';
 import { readdirSync } from 'node:fs';
 import { topics } from './src/topics.mjs';
 
@@ -22,6 +24,7 @@ const groups = folders
 
 export default defineConfig({
 	site: 'https://homelab.it-linux.fr',
+	markdown: { processor: satteri({ mdastPlugins: [successAside] }) },
 	integrations: [
 		// Schémas ```mermaid ; doit rester avant starlight. Couleurs dans theme.css.
 		mermaid({
