@@ -71,7 +71,7 @@ Les trois tournent sous [Proxmox VE](https://git.proxmox.com/?p=pve-manager.git)
 | `pve-01` (test) | HP ProLiant DL360 Gen9 | 2 × Xeon E5-2640 v3 | 16 / 32 | 320 Go |
 | `pve-03` (test) | HP ProLiant DL360 Gen9 | 2 × Xeon E5-2620 v3 | 12 / 24 | 320 Go |
 
-Les deux DL360 démarrent en UEFI. `pve-01`, encore en BIOS hérité, y est passé sans réinstallation.
+Les deux DL360 démarrent en UEFI.
 
 ## La baie et le bruit
 
